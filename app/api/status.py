@@ -1,3 +1,4 @@
+import logging
 from uuid import UUID
 
 from fastapi import APIRouter
@@ -13,6 +14,7 @@ from app.models.job import Job
 
 from app.schemas.status import StatusResponse
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Status"])
 
 
@@ -21,24 +23,21 @@ async def get_status(
     job_id: UUID,
     db: AsyncSession = Depends(get_db),
 ):
-    print(f"Job ID from URL: {job_id}")
-    print(f"Type: {type(job_id)}")
+    logger.info("Status requested for job_id=%s", job_id)
 
     result = await db.execute(select(Job))
     jobs = result.scalars().all()
-
-    print(f"Total jobs in DB: {len(jobs)}")
+    logger.debug("Total jobs in DB: %d", len(jobs))
 
     for job in jobs:
-        print(job.id, type(job.id))
+        logger.debug("Job row: id=%s type=%s", job.id, type(job.id))
 
     result = await db.execute(
         select(Job).where(Job.id == job_id)
     )
 
     job = result.scalar_one_or_none()
-
-    print("Matched job:", job)
+    logger.debug("Matched job: %s", job)
 
     if not job:
         raise HTTPException(

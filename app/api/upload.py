@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import UploadFile
@@ -13,6 +15,7 @@ from app.services.storage_service import save_file
 from app.services.redis_client import redis_client
 from app.core.constants import DOCUMENT_STREAM
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Upload"])
 
 
@@ -30,12 +33,14 @@ async def upload_document(
 ):
 
     if file.content_type not in ALLOWED_TYPES:
+        logger.warning("Unsupported file type: %s", file.content_type)
         raise HTTPException(
             status_code=400,
             detail="Unsupported file type"
         )
 
     filename, filepath = await save_file(file)
+    logger.info("Saved upload file %s to %s", file.filename, filepath)
 
     job = Job(
         filename=filename,

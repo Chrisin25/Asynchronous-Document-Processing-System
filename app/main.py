@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,6 +10,12 @@ from app.api.status import router as status_router
 from app.api import test
 from app.core.config import settings
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
+logger = logging.getLogger(__name__)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
@@ -16,7 +23,6 @@ async def lifespan(app: FastAPI):
 
     yield
 
-print(settings.DATABASE_URL)
 app = FastAPI(
     title="Async Document Intake Pipeline",
     lifespan=lifespan
