@@ -1,0 +1,1 @@
+DOCUMENT_STREAM = "document_stream"
