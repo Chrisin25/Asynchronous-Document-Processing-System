@@ -1,17 +1,20 @@
 import asyncio
+import logging
 
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.job import Job
+from app.services.ocr_services import extract_text
 
+logger = logging.getLogger(__name__)
 
 async def process_job(
     db: AsyncSession,
     job_id: str,
     filepath: str,
 ):
-    print(f"Processing {job_id}")
+    logger.info("Processing job_id=%s filepath=%s", job_id, filepath)
 
     # Update status -> PROCESSING
     await db.execute(
@@ -21,13 +24,9 @@ async def process_job(
     )
 
     await db.commit()
+    logger.info("Status updated to PROCESSING for job_id=%s", job_id)
 
-    print("Status updated to PROCESSING")
-
-    # Simulate OCR
-    await asyncio.sleep(5)
-
-    extracted_text = f"Dummy OCR text extracted from {filepath}"
+    extracted_text = await extract_text(filepath)
 
     # Update status -> COMPLETED
     await db.execute(
@@ -40,5 +39,4 @@ async def process_job(
     )
 
     await db.commit()
-
-    print("Status updated to COMPLETED")
+    logger.info("Status updated to COMPLETED for job_id=%s", job_id)
